@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generate EcoSort App Icons</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: white;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .header p {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 40px;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .icon-item {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .icon-item:hover {
+      border-color: #10B981;
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.1);
+    }
+
+    .icon-item canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .download-btn {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .download-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .download-all {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 20px auto;
+      display: block;
+      transition: all 0.3s ease;
+    }
+
+    .download-all:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 25px rgba(5, 150, 105, 0.3);
+    }
+
+    .preview-main canvas {
+      max-width: 300px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>♻️ EcoSort App Icon Generator</h1>
+      <p>Generate semua ukuran icon untuk Android dalam satu klik</p>
+    </div>
+
+    <div class="content">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <canvas id="preview-main" width="512" height="512"></canvas>
+      </div>
+
+      <button class="download-all" onclick="downloadAllIcons()">
+        📦 Download All Icons (ZIP)
+      </button>
+      
+      <div class="icon-grid" id="icon-grid"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    const iconSizes = [
+      { name: 'Play Store', size: 512, folder: 'playstore', filename: 'icon-512.png' },
+      { name: 'xxxhdpi', size: 192, folder: 'mipmap-xxxhdpi', filename: 'ic_launcher.png' },
+      { name: 'xxhdpi', size: 144, folder: 'mipmap-xxhdpi', filename: 'ic_launcher.png' },
+      { name: 'xhdpi', size: 96, folder: 'mipmap-xhdpi', filename: 'ic_launcher.png' },
+      { name: 'hdpi', size: 72, folder: 'mipmap-hdpi', filename: 'ic_launcher.png' },
+      { name: 'mdpi', size: 48, folder: 'mipmap-mdpi', filename: 'ic_launcher.png' },
+    ];
+
+    function drawEarth(ctx, cx, cy, radius, scale) {
+      // Earth circle
+      const earthGradient = ctx.createLinearGradient(cx, cy - radius, cx, cy + radius);
+      earthGradient.addColorStop(0, '#3B82F6');
+      earthGradient.addColorStop(1, '#2563EB');
+      
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = earthGradient;
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 6 * scale;
+      ctx.stroke();
+      
+      // Land masses (simplified continents)
+      const landGradient = ctx.createLinearGradient(cx, cy - radius, cx, cy + radius);
+      landGradient.addColorStop(0, '#10B981');
+      landGradient.addColorStop(1, '#059669');
+      ctx.fillStyle = landGradient;
+      
+      // Draw simplified continents
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      
+      // Americas
+      ctx.beginPath();
+      ctx.ellipse(-35, -20, 25, 60, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Europe + Africa
+      ctx.beginPath();
+      ctx.ellipse(25, 0, 28, 55, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Asia
+      ctx.beginPath();
+      ctx.ellipse(60, -10, 25, 40, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Australia
+      ctx.beginPath();
+      ctx.ellipse(65, 35, 15, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.restore();
+      
+      // Highlight
+      ctx.save();
+      ctx.globalAlpha = 0.15;
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.ellipse(cx - 30 * scale, cy - 40 * scale, 25 * scale, 35 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRecycleSymbol(ctx, cx, cy, scale) {
+      // Circle background
+      ctx.beginPath();
+      ctx.arc(cx, cy, 60 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = '#047857';
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 6 * scale;
+      ctx.stroke();
+      
+      // Draw 3 arrows
+      ctx.strokeStyle = 'white';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 10 * scale;
+      
+      const arrows = [
+        { x1: 0, y1: -30, x2: 25, y2: -10, ax1: 30, ay1: -25, ax2: 10, ay2: -15 },
+        { x1: 15, y1: 25, x2: -15, y2: 25, ax1: -10, ay1: 35, ax2: -5, ay2: 18 },
+        { x1: -20, y1: -15, x2: -2, y2: -28, ax1: -12, ay1: -25, ax2: -5, ay2: -15 }
+      ];
+      
+      arrows.forEach(arrow => {
+        ctx.beginPath();
+        ctx.moveTo(cx + arrow.x1 * scale, cy + arrow.y1 * scale);
+        ctx.lineTo(cx + arrow.x2 * scale, cy + arrow.y2 * scale);
+        ctx.stroke();
+        
+        // Arrowhead
+        ctx.beginPath();
+        ctx.moveTo(cx + arrow.x2 * scale, cy + arrow.y2 * scale);
+        ctx.lineTo(cx + arrow.ax1 * scale, cy + arrow.ay1 * scale);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(cx + arrow.x2 * scale, cy + arrow.y2 * scale);
+        ctx.lineTo(cx + arrow.ax2 * scale, cy + arrow.ay2 * scale);
+        ctx.stroke();
+      });
+    }
+
+    function drawLeaf(ctx, cx, cy, scale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(0.4);
+      
+      // Leaf
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 35 * scale, 55 * scale, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#34D399';
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 4 * scale;
+      ctx.stroke();
+      
+      // Vein
+      ctx.beginPath();
+      ctx.moveTo(0, -50 * scale);
+      ctx.lineTo(0, 50 * scale);
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 3 * scale;
+      ctx.stroke();
+      
+      ctx.restore();
+    }
+
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      const scale = size / 512;
+      
+      ctx.clearRect(0, 0, size, size);
+      
+      // Background gradient
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#10B981');
+      gradient.addColorStop(0.5, '#059669');
+      gradient.addColorStop(1, '#047857');
+      
+      // Rounded rectangle
+      const cornerRadius = 100 * scale;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, cornerRadius);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      
+      // Draw Earth
+      drawEarth(ctx, size / 2, size * 0.47, 110 * scale, scale);
+      
+      // Draw Recycle symbol
+      drawRecycleSymbol(ctx, size * 0.74, size * 0.74, scale * 0.7);
+      
+      // Draw Leaf
+      drawLeaf(ctx, size * 0.78, size * 0.23, scale);
+    }
+
+    // Draw preview
+    const previewCanvas = document.getElementById('preview-main');
+    drawIcon(previewCanvas, 512);
+
+    // Generate all icons
+    const grid = document.getElementById('icon-grid');
+    iconSizes.forEach(({ name, size }) => {
+      const item = document.createElement('div');
+      item.className = 'icon-item';
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      drawIcon(canvas, size);
+      
+      item.innerHTML = `
+        <div style="font-weight: 600; margin-bottom: 5px;">${name}</div>
+        <div style="font-size: 12px; color: #666; margin-bottom: 15px;">${size}x${size}px</div>
+        <button class="download-btn" onclick="downloadIcon('${name}', ${size})">
+          💾 Download
+        </button>
+      `;
+      
+      item.insertBefore(canvas, item.firstChild);
+      grid.appendChild(item);
+    });
+
+    function downloadIcon(name, size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      drawIcon(canvas, size);
+      
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ecosort_icon_${name.toLowerCase()}_${size}x${size}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    async function downloadAllIcons() {
+      const zip = new JSZip();
+      
+      for (const { size, folder, filename } of iconSizes) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        drawIcon(canvas, size);
+        
+        const blob = await new Promise(resolve => canvas.toBlob(resolve));
+        zip.folder(folder).file(filename, blob);
+      }
+      
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ecosort-icons.zip';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

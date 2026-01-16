@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- EcoSort - Sage Green Theme -->
+    <color name="colorPrimary">#5A7C54</color>
+    <color name="colorPrimaryDark">#4A6B44</color>
+    <color name="colorAccent">#6B8E65</color>
+
+    <!-- REMOVED: ic_launcher_background
+         This usually conflicts with 'drawable/ic_launcher_background.xml'.
+         If you need this color, rename it (e.g., to 'icon_background_color')
+         and update your manifest or ic_launcher.xml to reference the new name. -->
+    <!-- <color name="ic_launcher_background">#6B8E65</color> -->
+
+    <!-- Splash Screen -->
+    <!-- Keep this one for androidx.core:core-splashscreen -->
+    <color name="splashscreen_background">#6B8E65</color>
+
+    <!-- REMOVED: Duplicate splash definition -->
+    <!-- <color name="splash_background">#6B8E65</color> -->
+
+    <!-- Status Bar & Navigation Bar -->
+    <color name="statusBarColor">#5A7C54</color>
+    <color name="navigationBarColor">#6B8E65</color>
+
+    <!-- Additional Theme Colors -->
+    <color name="textPrimary">#1F2937</color>
+    <color name="textSecondary">#6B7280</color>
+    <color name="background">#F3F4F6</color>
+    <color name="surface">#FFFFFF</color>
+
+    <!-- EcoSort Accent Colors -->
+    <color name="eco_green_light">#A7C4A0</color>
+    <color name="eco_green_dark">#3D5A38</color>
+    <color name="eco_sage">#8FA98C</color>
+</resources>
